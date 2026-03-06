@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你在朋友圈里的真实角色</title>
+
+<style>
+body{
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue";
+background:#ffffff;
+color:#111;
+margin:0;
+}
+
+.page{
+display:none;
+max-width:720px;
+margin:auto;
+padding:40px 24px;
+}
+
+.active{display:block;}
+
+h1{
+font-size:36px;
+font-weight:700;
+}
+
+.subtitle{
+font-size:18px;
+color:#666;
+margin-top:10px;
+margin-bottom:40px;
+}
+
+.question{
+font-size:24px;
+font-weight:600;
+margin-bottom:30px;
+}
+
+.option{
+border:1px solid #ddd;
+padding:16px;
+border-radius:12px;
+margin-bottom:14px;
+cursor:pointer;
+transition:.2s;
+}
+
+.option:hover{
+background:#f5f5f7;
+}
+
+button{
+background:#111;
+color:white;
+border:none;
+padding:14px 22px;
+font-size:16px;
+border-radius:12px;
+cursor:pointer;
+}
+
+.result-title{
+font-size:30px;
+font-weight:700;
+margin-top:20px;
+}
+
+.role{
+font-size:26px;
+font-weight:700;
+margin-top:10px;
+}
+
+.result-box{
+border:1px solid #ddd;
+border-radius:16px;
+padding:18px;
+margin-top:10px;
+background:#fafafa;
+font-size:16px;
+line-height:1.6;
+}
+
+.share{
+margin-top:25px;
+font-size:14px;
+color:#666;
+}
+</style>
+</head>
+
+
+<body>
+
+<!-- 开场页 -->
+<div id="start" class="page active">
+
+<h1>你在朋友圈里的真实角色</h1>
+
+<div class="subtitle">
+有人在朋友圈记录生活，<br>
+有人在朋友圈表演人生。
+</div>
+
+<button onclick="startTest()">开始测试</button>
+
+</div>
+
+
+<!-- 题目页 -->
+<div id="quiz" class="page">
+
+<div id="qtext" class="question"></div>
+
+<div id="options"></div>
+
+</div>
+
+
+<!-- 结果页 -->
+<div id="result" class="page">
+
+<div class="result-title">你的朋友圈角色</div>
+
+<div class="role" id="roleName"></div>
+
+<div class="result-box" id="roleDesc"></div>
+
+<div class="result-title">你最容易被谁吸引</div>
+
+<div class="role" id="interestName"></div>
+
+<div class="result-box" id="interestDesc"></div>
+
+<div class="share">
+截图发朋友圈，看看谁才是你身边的「人间搅屎棍」。
+</div>
+
+</div>
+
+
+
+<script>
+
+const questions=[
+
+{
+q:"朋友突然辞职创业，你第一反应？",
+o:[
+["支持一下，顺便发朋友圈","表演型"],
+["先看看三个月再说","清醒型"],
+["我觉得这事八成不靠谱","吐槽型"],
+["有没有机会一起赚钱","机会型"]
+]
+},
+
+{
+q:"微信群突然安静，你会？",
+o:[
+["发个表情包","气氛型"],
+["默默观察","观察型"],
+["丢个话题","社交型"],
+["继续潜水","幽灵型"]
+]
+},
+
+{
+q:"别人朋友圈晒豪车，你觉得？",
+o:[
+["挺帅","表演型"],
+["可能是租的","吐槽型"],
+["我也想搞一辆","机会型"],
+["看看就好","观察型"]
+]
+},
+
+{
+q:"你平时发朋友圈是？",
+o:[
+["精修九宫格","表演型"],
+["随便发","气氛型"],
+["很少发","幽灵型"],
+["只发有价值的","清醒型"]
+]
+},
+
+{
+q:"朋友吵架时你会？",
+o:[
+["看戏","观察型"],
+["劝架","老好人"],
+["添点火","搅屎棍"],
+["直接走人","幽灵型"]
+]
+},
+
+{
+q:"看到别人成功，你会？",
+o:[
+["祝福","老好人"],
+["分析原因","清醒型"],
+["怀疑真假","吐槽型"],
+["想办法复制","机会型"]
+]
+},
+
+{
+q:"聚会时你通常是？",
+o:[
+["气氛担当","气氛型"],
+["组织者","社交型"],
+["听众","观察型"],
+["提前回家","幽灵型"]
+]
+},
+
+{
+q:"朋友圈鸡汤文，你会？",
+o:[
+["点赞","老好人"],
+["吐槽","吐槽型"],
+["转发","表演型"],
+["直接划走","幽灵型"]
+]
+}
+
+]
+
+
+const roles={
+
+"表演型":["朋友圈导演",
+"朋友圈就是你的真人秀舞台。咖啡馆、露营、夜景、精修图，你的人生必须有镜头感。"],
+
+"清醒型":["人间清醒者",
+"别人看情绪，你看逻辑。朋友圈对你来说更像社会观察样本。"],
+
+"吐槽型":["冷面吐槽王",
+"这个世界在你眼里像个大型BUG现场。任何事你都能找到槽点。"],
+
+"机会型":["机会猎人",
+"别人看热闹，你看机会。朋友圈在你眼里是一张资源地图。"],
+
+"气氛型":["气氛制造机",
+"哪里冷场你就在哪。没有你，群聊至少无聊一半。"],
+
+"观察型":["人类观察员",
+"你很少说话，但什么都看见。朋友圈对你来说像纪录片。"],
+
+"幽灵型":["朋友圈幽灵",
+"存在，但很安静。大家偶尔才想起你。"],
+
+"社交型":["社交发动机",
+"只要你出现，群就开始运转。"],
+
+"搅屎棍":["人间搅屎棍",
+"哪里平静你就去哪搅一搅。没有戏，你就制造戏。"],
+
+"老好人":["人间小菩萨",
+"你的技能是让所有人情绪稳定。"]
+}
+
+
+let scores={}
+let i=0
+
+
+function startTest(){
+document.getElementById("start").classList.remove("active")
+document.getElementById("quiz").classList.add("active")
+showQ()
+}
+
+
+function showQ(){
+
+let q=questions[i]
+
+document.getElementById("qtext").innerText=q.q
+
+let html=""
+
+q.o.forEach(o=>{
+html+=`<div class="option" onclick="choose('${o[1]}')">${o[0]}</div>`
+})
+
+document.getElementById("options").innerHTML=html
+
+}
+
+
+function choose(type){
+
+scores[type]=(scores[type]||0)+1
+
+i++
+
+if(i>=questions.length){
+finish()
+}else{
+showQ()
+}
+
+}
+
+
+function finish(){
+
+document.getElementById("quiz").classList.remove("active")
+
+document.getElementById("result").classList.add("active")
+
+let role=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]
+
+document.getElementById("roleName").innerText=roles[role][0]
+
+document.getElementById("roleDesc").innerText=roles[role][1]
+
+document.getElementById("interestName").innerText=roles[role][0]
+
+document.getElementById("interestDesc").innerText="你最容易被同类吸引。你们互相理解彼此的操作。"
+
+}
+
+</script>
+
+</body>
+</html>
